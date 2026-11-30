@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Stethoscope, FlaskConical, ChevronLeft, CheckCircle2, Plus } from 'lucide-react'
+import { Stethoscope, FlaskConical, ChevronLeft, CheckCircle2, Plus, Video } from 'lucide-react'
 import { supabase } from './supabase'
 import { buscarAgendamentos, futuros, mensagemDeErro } from './agendamentos'
 import { proximosDias, fmtHora, fmtDataLonga } from './datas'
@@ -56,7 +56,7 @@ function NovoAgendamento({ onVoltar, onConcluido }) {
         <div className="sucesso">
           <CheckCircle2 size={44} />
           <h1>Atendimento marcado</h1>
-          <p>{esp.nome}<br />{fmtDataLonga(slot.inicio)}, {fmtHora(slot.inicio)}<br />{slot.unidade_nome}</p>
+          <p>{esp.nome}<br />{fmtDataLonga(slot.inicio)}, {fmtHora(slot.inicio)}<br />{slot.medico_nome ? `${slot.medico_nome} · teleconsulta por vídeo` : slot.unidade_nome}</p>
         </div>
         <button className="btn" onClick={onConcluido}>Ver meus atendimentos</button>
       </>
@@ -64,7 +64,9 @@ function NovoAgendamento({ onVoltar, onConcluido }) {
   }
 
   const grupos = (slots ?? []).reduce((acc, s) => {
-    (acc[s.unidade_nome] ||= { endereco: s.unidade_endereco, itens: [] }).itens.push(s)
+    const nome = s.medico_nome ?? s.unidade_nome
+    const detalhe = s.medico_nome ? `${s.medico_crm} · Teleconsulta por vídeo` : s.unidade_endereco
+    ;(acc[nome] ||= { detalhe, itens: [] }).itens.push(s)
     return acc
   }, {})
 
@@ -104,14 +106,14 @@ function NovoAgendamento({ onVoltar, onConcluido }) {
               </button>
             ))}
           </div>
-          <h2 className="titulo">Horários e unidades</h2>
+          <h2 className="titulo">{tipo === 'consulta' ? 'Horários e médicos' : 'Horários e unidades'}</h2>
           {erro && <p className="erro" role="alert">{erro}</p>}
           {slots === null && <p className="vazio">Buscando horários…</p>}
           {slots?.length === 0 && <p className="vazio">Não há horários livres nesse dia. Tente outro dia.</p>}
           {Object.entries(grupos).map(([nome, g]) => (
             <section key={nome} className="unidade">
               <strong>{nome}</strong>
-              <small>{g.endereco}</small>
+              <small>{g.detalhe}</small>
               <div className="horas">
                 {g.itens.map((s) => (
                   <button key={s.horario_id} className="hora" onClick={() => setSlot(s)}>{fmtHora(s.inicio)}</button>
@@ -128,8 +130,14 @@ function NovoAgendamento({ onVoltar, onConcluido }) {
           <section className="atend">
             <strong>{esp.nome}</strong>
             <span className="atend-linha">{fmtDataLonga(slot.inicio)}, {fmtHora(slot.inicio)}</span>
-            <span className="atend-linha">{slot.unidade_nome} · {slot.unidade_endereco}</span>
+            {slot.medico_nome
+              ? <>
+                  <span className="atend-linha"><Video size={16} /> Teleconsulta por vídeo, dentro do app</span>
+                  <span className="atend-linha">{slot.medico_nome} · {slot.medico_crm}</span>
+                </>
+              : <span className="atend-linha">{slot.unidade_nome} · {slot.unidade_endereco}</span>}
           </section>
+          {slot.medico_nome && <p className="dica-sala">Você entra na sala pelo próprio app, a partir de 10 minutos antes do horário. A consulta não é gravada.</p>}
           {erro && <p className="erro" role="alert">{erro}</p>}
           <button className="btn" onClick={confirmar} disabled={enviando}>{enviando ? 'Marcando…' : 'Confirmar agendamento'}</button>
         </>
@@ -139,7 +147,7 @@ function NovoAgendamento({ onVoltar, onConcluido }) {
 }
 
 /* ---------- Tela da aba Agenda ---------- */
-export default function Agenda() {
+export default function Agenda({ onEntrar }) {
   const [lista, setLista] = useState(null)
   const [novo, setNovo] = useState(false)
   const [cancelando, setCancelando] = useState(null)
@@ -172,8 +180,8 @@ export default function Agenda() {
       {lista === null && <p className="vazio">Carregando…</p>}
       {lista?.length === 0 && <p className="vazio">Você ainda não tem atendimentos marcados.</p>}
       {lista?.map((a) => (
-        <CartaoAtendimento key={a.id} ag={a}>
-          {cancelando === a.id ? (
+        <CartaoAtendimento key={a.id} ag={a} onEntrar={onEntrar}>
+          {a.status !== 'confirmado' || new Date(a.horarios.inicio) <= new Date() ? null : cancelando === a.id ? (
             <div className="confirma-cancel">
               <span>Cancelar este atendimento?</span>
               <button className="mini perigo" onClick={() => cancelar(a.id)}>Sim, cancelar</button>

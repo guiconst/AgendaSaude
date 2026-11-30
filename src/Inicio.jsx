@@ -4,7 +4,7 @@ import { buscarAgendamentos, futuros } from './agendamentos'
 import CartaoAtendimento from './CartaoAtendimento'
 import Logo from './Logo'
 
-export default function Inicio({ nome, irPara }) {
+export default function Inicio({ nome, irPara, onEntrar }) {
   const [proximo, setProximo] = useState(undefined)
 
   useEffect(() => {
@@ -19,7 +19,7 @@ export default function Inicio({ nome, irPara }) {
       <section className="hero">
         <small>Cuidado seguro</small>
         <h2>Sua saúde<br />no seu tempo.</h2>
-        <p>Agende atendimentos e acompanhe tudo em um só lugar.</p>
+        <p>Agende atendimentos e converse com o médico por vídeo, sem sair de casa.</p>
         <button className="btn verde" onClick={() => irPara('agenda')}>Agendar agora <ChevronRight size={16} /></button>
       </section>
       <h2 className="titulo">Acesso rápido</h2>
@@ -30,7 +30,7 @@ export default function Inicio({ nome, irPara }) {
       <h2 className="titulo">Próximo atendimento</h2>
       {proximo === undefined && <p className="vazio">Carregando…</p>}
       {proximo === null && <p className="vazio">Você ainda não tem consultas marcadas.</p>}
-      {proximo && <CartaoAtendimento ag={proximo} />}
+      {proximo && <CartaoAtendimento ag={proximo} onEntrar={onEntrar} />}
     </>
   )
 }

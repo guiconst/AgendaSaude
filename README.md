@@ -14,6 +14,7 @@ App público de saúde para **agendar consultas**, **acompanhar o histórico mé
 - [Telas](#telas)
 - [Funcionalidades](#funcionalidades)
 - [Fluxo do app](#fluxo-do-app)
+- [Teleconsulta (videochamada)](#teleconsulta-videochamada)
 - [Tecnologias](#tecnologias)
 - [Estrutura do projeto](#estrutura-do-projeto)
 - [Como rodar localmente](#como-rodar-localmente)
@@ -67,12 +68,22 @@ Dados da conta, configurações (dados pessoais, privacidade, notificações, aj
 - ✅ Tela de Perfil com nome, e-mail, avatar com iniciais e botão **Sair da conta**
 - ✅ Foco visível (`:focus-visible`), `role="alert"` nas mensagens de erro e campos com `autocomplete` adequados (acessibilidade)
 
+**Sprints 2 e 3:**
+
+- ✅ Agendamento (especialidade, dia, horário), com bloqueio de horário duplo, e cancelamento
+- ✅ Histórico de saúde: atendimentos passados e registros manuais (vacinas, exames etc.)
+- ✅ Tela de nova senha após a recuperação
+
+**Sprint 5 — Teleconsulta:**
+
+- ✅ Consultas por videochamada dentro do app, com o médico do horário escolhido
+- ✅ Painel do médico ("Minha agenda") e botão "Entrar na consulta" liberado só na janela da consulta
+- ✅ Termo de consentimento **v1.1** (teleconsulta, sem gravação): quem aceitou a 1.0 precisa aceitar de novo
+
 **Planejadas (próximas sprints):**
 
-- ⏳ Agendamento real: especialidade, dia, horário e unidade (a aba Agenda mostra um aviso "em breve")
-- ⏳ Histórico real de consultas, exames e vacinas (a aba Histórico mostra o estado vazio)
-- ⏳ Próximo atendimento na tela Início, lembretes e notificações
-- ⏳ Edição de dados pessoais e configurações de privacidade
+- ⏳ Lembretes e notificações, dicas de prevenção
+- ⏳ Direitos do titular (LGPD): editar perfil, revogar consentimento, excluir conta, exportar dados
 
 ---
 
@@ -92,6 +103,38 @@ flowchart TD
 
 ---
 
+## Teleconsulta (videochamada)
+
+As **consultas** são online: o paciente marca um horário **de um médico** e entra na sala pelo próprio app. Os **exames** continuam presenciais, por unidade.
+
+```mermaid
+sequenceDiagram
+    participant P as Paciente / Médico (app)
+    participant F as Edge Function daily-sala
+    participant D as Daily
+    P->>F: entrar na consulta (JWT + id do agendamento)
+    F->>F: confere: é o paciente ou o médico desta consulta? está na janela?
+    F->>D: cria a sala privada (se ainda não existe)
+    F->>D: gera token de entrada (expira em 90 min)
+    F-->>P: url da sala + token
+    P->>D: entra na videochamada
+```
+
+- **Janela de entrada:** de 10 minutos antes até 30 minutos depois do horário. Essa regra é aplicada **no servidor**; o app só repete para mostrar o botão.
+- **Papéis:** `paciente` (padrão) e `medico`. O papel não pode ser alterado pelo app: só por SQL. Médicos são cadastrados pela equipe.
+- **Painel do médico:** o médico entra com o mesmo login e vê "Minha agenda", só com as consultas dos horários dele e o **nome** do paciente (nunca o histórico). Ao entrar na sala, a consulta vira "em andamento"; ao encerrar, "realizada".
+- **Privacidade:** salas privadas (só entra com token), sem gravação, token e sala expiram 90 min após o início.
+
+### Configuração da videochamada
+
+1. Crie uma conta em [daily.co](https://www.daily.co) e copie a **API key** (Developers).
+2. No Supabase, em **Edge Functions → Secrets**, crie `DAILY_API_KEY` com essa chave. **Nunca** coloque a chave no front nem no repositório.
+3. Rode [`supabase/sprint5_teleconsulta.sql`](supabase/sprint5_teleconsulta.sql) no SQL Editor.
+4. Publique a função: `supabase functions deploy daily-sala` (com `verify_jwt` ligado).
+5. Cadastre os médicos (conta no Auth + `papel = 'medico'` em `profiles` + linha em `medicos`) e rode `select gerar_horarios(21);` para criar os horários deles.
+
+---
+
 ## Tecnologias
 
 | Camada | Tecnologia |
@@ -99,6 +142,8 @@ flowchart TD
 | Front-end | [React 18](https://react.dev) + [Vite 5](https://vitejs.dev) |
 | Ícones | [lucide-react](https://lucide.dev) |
 | Back-end e banco | [Supabase](https://supabase.com) (Auth + Postgres com Row Level Security) |
+| Videochamada | [Daily](https://www.daily.co) (salas privadas, token por consulta, sem gravação) |
+| Servidor da videochamada | Supabase Edge Function (`daily-sala`, Deno) |
 | Deploy | [Vercel](https://vercel.com) |
 
 ---
@@ -118,7 +163,11 @@ AgendaSaude/
 │   ├── supabase.js         # Cliente do Supabase (lê as variáveis de ambiente)
 │   └── styles.css          # Estilos globais
 ├── supabase/
-│   └── schema.sql          # Tabelas, políticas RLS, trigger e função do banco
+│   ├── schema.sql          # Sprint 1: perfis, consentimentos, RLS, trigger e função do banco
+│   ├── sprint2.sql         # Sprint 2: especialidades, unidades, horários, agendamentos, registros
+│   ├── sprint5_teleconsulta.sql  # Sprint 5: médicos, horários por médico, ciclo da teleconsulta
+│   └── functions/
+│       └── daily-sala/     # Edge Function que cria a sala e emite o token de entrada
 ├── index.html
 ├── vite.config.js
 ├── package.json
@@ -193,6 +242,12 @@ O arquivo [`supabase/schema.sql`](supabase/schema.sql) cria:
 | Políticas RLS | Cada usuário só consegue **ler o próprio perfil** e **ler/registrar os próprios consentimentos**. |
 | Trigger `on_auth_user_created` | Cria automaticamente o perfil quando uma conta é criada, usando os dados enviados no cadastro. |
 | Função `cpf_existe(c)` | Retorna apenas `true`/`false` para avisar que o CPF já tem conta, sem expor dados. |
+| `medicos`, `profiles.papel` | (Sprint 5) Médicos, com especialidade e CRM. O papel do usuário só muda por SQL. |
+| `horarios.medico_id` | (Sprint 5) Cada horário de consulta pertence a um médico; exames seguem por unidade. |
+| `agendamentos.status` | `confirmado` → `em_andamento` → `realizada` (ou `cancelado`). |
+| Funções `meus_atendimentos`, `minha_agenda`, `encerrar_consulta` | (Sprint 5) Leituras e ações por papel, sem abrir as tabelas diretamente. |
+
+> As Sprints 2 e 5 estão em [`supabase/sprint2.sql`](supabase/sprint2.sql) e [`supabase/sprint5_teleconsulta.sql`](supabase/sprint5_teleconsulta.sql); rode-os depois do `schema.sql`.
 
 ---
 
@@ -214,6 +269,7 @@ O arquivo [`supabase/schema.sql`](supabase/schema.sql) cria:
 - Quem **não aceita** o termo é desconectado e não acessa o app.
 - O **Row Level Security** do Postgres garante que um usuário nunca leia dados de outro.
 - O CPF é salvo apenas com dígitos e é único por conta.
+- **Teleconsulta:** o termo v1.1 informa que a chamada não é gravada e que o serviço de vídeo (Daily) pode processar a transmissão fora do Brasil, apenas durante a consulta. O médico só enxerga o nome do paciente das consultas dos próprios horários.
 - A chave `anon` do Supabase é pública por natureza; a proteção dos dados vem das políticas RLS, não do sigilo dessa chave.
 
 **Pontos de atenção conhecidos:**
@@ -239,10 +295,11 @@ O arquivo [`supabase/schema.sql`](supabase/schema.sql) cria:
 ## Roadmap
 
 - [x] **Sprint 1** — Cadastro, login, termo LGPD e estrutura de telas
-- [ ] **Sprint 2** — Agendamento de consultas e exames (especialidade, dia, horário, unidade)
-- [ ] **Sprint 3** — Histórico de saúde e resultados de exames
+- [x] **Sprint 2** — Agendamento de consultas e exames
+- [x] **Sprint 3** — Histórico de saúde e tela de nova senha
 - [ ] **Sprint 4** — Notificações, lembretes e dicas de prevenção
-- [ ] Tela de nova senha, edição de dados pessoais e configurações de privacidade
+- [x] **Sprint 5** — Teleconsulta por vídeo e painel do médico
+- [ ] Edição de dados pessoais e configurações de privacidade (direitos do titular)
 
 ---
 

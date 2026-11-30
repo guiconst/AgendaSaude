@@ -27,11 +27,11 @@ export default function Historico() {
       ])
       const agora = new Date()
       const deAgenda = ags
-        .filter((a) => a.status === 'cancelado' || new Date(a.horarios.inicio) <= agora)
+        .filter((a) => a.status !== 'em_andamento' && (a.status === 'cancelado' || new Date(a.horarios.inicio) <= agora))
         .map((a) => ({
           chave: `a${a.id}`, origem: 'agenda', tipo: a.horarios.especialidades.tipo,
           titulo: a.horarios.especialidades.nome, instante: a.horarios.inicio,
-          detalhe: `${fmtHora(a.horarios.inicio)} · ${a.horarios.unidades.nome}`,
+          detalhe: `${fmtHora(a.horarios.inicio)} · ${a.horarios.unidades?.nome ?? `Teleconsulta${a.horarios.medico ? ` com ${a.horarios.medico.nome}` : ''}`}`,
           cancelado: a.status === 'cancelado',
         }))
       const manuais = regs.map((r) => ({
