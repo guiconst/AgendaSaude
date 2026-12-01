@@ -110,27 +110,26 @@ As **consultas** são online: o paciente marca um horário **de um médico** e e
 ```mermaid
 sequenceDiagram
     participant P as Paciente / Médico (app)
-    participant F as Edge Function daily-sala
-    participant D as Daily
+    participant F as Edge Function sala-video
+    participant L as LiveKit Cloud
     P->>F: entrar na consulta (JWT + id do agendamento)
     F->>F: confere: é o paciente ou o médico desta consulta? está na janela?
-    F->>D: cria a sala privada (se ainda não existe)
-    F->>D: gera token de entrada (expira em 90 min)
-    F-->>P: url da sala + token
-    P->>D: entra na videochamada
+    F->>F: assina um token só para a sala desta consulta
+    F-->>P: endereço do LiveKit + token
+    P->>L: entra na videochamada com o token (a sala nasce quando o 1º entra)
 ```
 
 - **Janela de entrada:** de 10 minutos antes até 30 minutos depois do horário. Essa regra é aplicada **no servidor**; o app só repete para mostrar o botão.
 - **Papéis:** `paciente` (padrão) e `medico`. O papel não pode ser alterado pelo app: só por SQL. Médicos são cadastrados pela equipe.
 - **Painel do médico:** o médico entra com o mesmo login e vê "Minha agenda", só com as consultas dos horários dele e o **nome** do paciente (nunca o histórico). Ao entrar na sala, a consulta vira "em andamento"; ao encerrar, "realizada".
-- **Privacidade:** salas privadas (só entra com token), sem gravação, token e sala expiram 90 min após o início.
+- **Privacidade:** só entra quem tem token, e o token vale só para a sala daquela consulta (até 90 min após o início). Sem gravação.
 
 ### Configuração da videochamada
 
-1. Crie uma conta em [daily.co](https://www.daily.co) e copie a **API key** (Developers).
-2. No Supabase, em **Edge Functions → Secrets**, crie `DAILY_API_KEY` com essa chave. **Nunca** coloque a chave no front nem no repositório.
+1. Crie uma conta grátis em [cloud.livekit.io](https://cloud.livekit.io) (plano **Build**: sem cartão e com limite rígido, ou seja, nunca gera cobrança) e crie um projeto.
+2. Em *Settings → API keys*, copie a **URL** (`wss://…livekit.cloud`), a **API Key** e o **API Secret**. No Supabase, em **Edge Functions → Secrets**, crie `LIVEKIT_URL`, `LIVEKIT_API_KEY` e `LIVEKIT_API_SECRET`. **Nunca** coloque esses valores no front nem no repositório.
 3. Rode [`supabase/sprint5_teleconsulta.sql`](supabase/sprint5_teleconsulta.sql) no SQL Editor.
-4. Publique a função: `supabase functions deploy daily-sala` (com `verify_jwt` ligado).
+4. Publique a função: `supabase functions deploy sala-video` (com `verify_jwt` ligado).
 5. Cadastre os médicos (conta no Auth + `papel = 'medico'` em `profiles` + linha em `medicos`) e rode `select gerar_horarios(21);` para criar os horários deles.
 
 ---
@@ -142,8 +141,8 @@ sequenceDiagram
 | Front-end | [React 18](https://react.dev) + [Vite 5](https://vitejs.dev) |
 | Ícones | [lucide-react](https://lucide.dev) |
 | Back-end e banco | [Supabase](https://supabase.com) (Auth + Postgres com Row Level Security) |
-| Videochamada | [Daily](https://www.daily.co) (salas privadas, token por consulta, sem gravação) |
-| Servidor da videochamada | Supabase Edge Function (`daily-sala`, Deno) |
+| Videochamada | [LiveKit Cloud](https://livekit.io) (plano grátis, sem cartão; sala por consulta, token por pessoa, sem gravação) |
+| Servidor da videochamada | Supabase Edge Function (`sala-video`, Deno) |
 | Deploy | [Vercel](https://vercel.com) |
 
 ---
@@ -167,7 +166,7 @@ AgendaSaude/
 │   ├── sprint2.sql         # Sprint 2: especialidades, unidades, horários, agendamentos, registros
 │   ├── sprint5_teleconsulta.sql  # Sprint 5: médicos, horários por médico, ciclo da teleconsulta
 │   └── functions/
-│       └── daily-sala/     # Edge Function que cria a sala e emite o token de entrada
+│       └── sala-video/     # Edge Function que autoriza a entrada e emite o token da sala
 ├── index.html
 ├── vite.config.js
 ├── package.json
@@ -269,7 +268,7 @@ O arquivo [`supabase/schema.sql`](supabase/schema.sql) cria:
 - Quem **não aceita** o termo é desconectado e não acessa o app.
 - O **Row Level Security** do Postgres garante que um usuário nunca leia dados de outro.
 - O CPF é salvo apenas com dígitos e é único por conta.
-- **Teleconsulta:** o termo v1.1 informa que a chamada não é gravada e que o serviço de vídeo (Daily) pode processar a transmissão fora do Brasil, apenas durante a consulta. O médico só enxerga o nome do paciente das consultas dos próprios horários.
+- **Teleconsulta:** o termo v1.1 informa que a chamada não é gravada e que o serviço de vídeo (LiveKit) pode processar a transmissão fora do Brasil, apenas durante a consulta. O médico só enxerga o nome do paciente das consultas dos próprios horários.
 - A chave `anon` do Supabase é pública por natureza; a proteção dos dados vem das políticas RLS, não do sigilo dessa chave.
 
 **Pontos de atenção conhecidos:**

@@ -1,7 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { ArrowLeft, RotateCcw, CheckCircle2 } from 'lucide-react'
 import { supabase } from './supabase'
 import { mensagemDeErro } from './agendamentos'
+
+// O SDK de vídeo é pesado: só é baixado quando alguém realmente entra numa consulta
+const SalaLiveKit = lazy(() => import('./SalaLiveKit'))
 
 const PADRAO = 'Não foi possível abrir a sala. Tente de novo.'
 const ERROS_SALA = {
@@ -10,7 +13,6 @@ const ERROS_SALA = {
   sem_permissao: 'Você não faz parte dessa consulta.',
   status_invalido: 'Essa consulta não está mais ativa.',
   servidor_sem_chave: 'O serviço de vídeo ainda não está configurado. Avise a equipe.',
-  falha_sala: 'O serviço de vídeo está indisponível no momento. Tente de novo em instantes.',
   nao_autenticado: 'Sua sessão expirou. Entre de novo.',
 }
 
@@ -24,59 +26,45 @@ async function mensagemDaSala(error) {
   }
 }
 
-// Texto técnico do erro do Daily (para diagnosticar: rede bloqueada, câmera em uso, sala expirada etc.)
-const detalheDoErro = (e) =>
-  [e?.error?.type, e?.errorMsg || e?.error?.msg || e?.message].filter(Boolean).join(': ') || 'sem detalhe'
+const detalheDoErro = (e) => [e?.name, e?.message].filter(Boolean).join(': ') || 'sem detalhe'
 
 // sala = { id, titulo, subtitulo, papel: 'paciente' | 'medico' }
 export default function Teleconsulta({ sala, onSair }) {
-  const alvo = useRef(null)
   const [estado, setEstado] = useState('conectando') // conectando | chamada | saiu | erro
+  const [acesso, setAcesso] = useState(null) // { url, token }
   const [erro, setErro] = useState('')
   const [detalhe, setDetalhe] = useState('')
   const [tentativa, setTentativa] = useState(0)
   const [encerrando, setEncerrando] = useState(false)
 
+  // Pede à Edge Function a autorização e o token da sala
   useEffect(() => {
-    let frame = null
     let cancelado = false
     setEstado('conectando')
+    setAcesso(null)
     setErro('')
     setDetalhe('')
 
-    ;(async () => {
-      const { data, error } = await supabase.functions.invoke('daily-sala', { body: { agendamento_id: sala.id } })
+    supabase.functions.invoke('sala-video', { body: { agendamento_id: sala.id } }).then(async ({ data, error }) => {
       if (cancelado) return
-      if (error || !data?.url) {
+      if (error || !data?.url || !data?.token) {
         setErro(error ? await mensagemDaSala(error) : PADRAO)
         return setEstado('erro')
       }
-      try {
-        // O SDK de vídeo é pesado: só é baixado quando alguém realmente entra numa consulta
-        const { default: Daily } = await import('@daily-co/daily-js')
-        if (cancelado) return
-        frame = Daily.createFrame(alvo.current, {
-          showLeaveButton: true,
-          showFullscreenButton: true,
-          iframeStyle: { width: '100%', height: '100%', border: '0' },
-        })
-        // Se deu erro, "left-meeting" vem logo depois: não pode esconder a mensagem de erro
-        frame.on('left-meeting', () => setEstado((atual) => (atual === 'erro' ? atual : 'saiu')))
-        frame.on('error', (e) => { console.error('Daily error', e); setErro(PADRAO); setDetalhe(detalheDoErro(e)); setEstado('erro') })
-        frame.on('camera-error', (e) => console.warn('Daily camera-error', e))
-        setEstado('chamada')
-        await frame.join({ url: data.url, token: data.token })
-      } catch (e) {
-        console.error('Daily join falhou', e)
-        if (!cancelado) { setErro(PADRAO); setDetalhe(detalheDoErro(e)); setEstado('erro') }
-      }
-    })()
-
-    return () => {
-      cancelado = true
-      Promise.resolve(frame?.destroy()).catch(() => {})
-    }
+      setAcesso({ url: data.url, token: data.token })
+      setEstado('chamada')
+    })
+    return () => { cancelado = true }
   }, [sala.id, tentativa])
+
+  // Se deu erro, a desconexão vem logo depois: ela não pode esconder a mensagem de erro
+  const aoSair = () => setEstado((atual) => (atual === 'erro' ? atual : 'saiu'))
+  const aoErrar = (e) => {
+    console.error('Erro na sala de vídeo', e)
+    setErro(PADRAO)
+    setDetalhe(detalheDoErro(e))
+    setEstado('erro')
+  }
 
   async function encerrar() {
     setErro('')
@@ -100,9 +88,15 @@ export default function Teleconsulta({ sala, onSair }) {
       </header>
 
       <div className="sala-corpo">
-        <div ref={alvo} className={`sala-video ${estado === 'saiu' || estado === 'erro' ? 'oculto' : ''}`} />
-
         {estado === 'conectando' && <p className="sala-msg" role="status">Preparando a sala…</p>}
+
+        {estado === 'chamada' && acesso && (
+          <div className="sala-video">
+            <Suspense fallback={<p className="sala-msg" role="status">Carregando o vídeo…</p>}>
+              <SalaLiveKit key={tentativa} url={acesso.url} token={acesso.token} onSair={aoSair} onErro={aoErrar} />
+            </Suspense>
+          </div>
+        )}
 
         {estado === 'erro' && (
           <div className="sala-painel">

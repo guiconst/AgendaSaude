@@ -28,7 +28,7 @@ export default function Termo({ userId, onAceitar, onRecusar }) {
         <h2>Para que usamos</h2>
         <p>Somente para agendar consultas, realizar teleconsultas por vídeo, mostrar seu histórico e enviar lembretes. Não vendemos nem compartilhamos seus dados.</p>
         <h2>Teleconsulta</h2>
-        <p>As consultas médicas acontecem por videochamada dentro do app, com o médico do horário que você escolheu. A chamada <strong>não é gravada</strong>. O áudio e o vídeo passam por um serviço de videochamada contratado (Daily), que pode processar a transmissão em servidores fora do Brasil, apenas enquanto a consulta acontece. A sala só abre para você e para o seu médico, perto do horário marcado.</p>
+        <p>As consultas médicas acontecem por videochamada dentro do app, com o médico do horário que você escolheu. A chamada <strong>não é gravada</strong>. O áudio e o vídeo passam por um serviço de videochamada contratado (LiveKit), que pode processar a transmissão em servidores fora do Brasil, apenas enquanto a consulta acontece. A sala só abre para você e para o seu médico, perto do horário marcado.</p>
         <h2>Seus direitos</h2>
         <p>Você pode consultar, corrigir ou pedir a exclusão dos seus dados e retirar este consentimento quando quiser.</p>
       </section>
