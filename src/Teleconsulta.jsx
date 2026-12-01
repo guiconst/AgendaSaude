@@ -24,11 +24,16 @@ async function mensagemDaSala(error) {
   }
 }
 
+// Texto técnico do erro do Daily (para diagnosticar: rede bloqueada, câmera em uso, sala expirada etc.)
+const detalheDoErro = (e) =>
+  [e?.error?.type, e?.errorMsg || e?.error?.msg || e?.message].filter(Boolean).join(': ') || 'sem detalhe'
+
 // sala = { id, titulo, subtitulo, papel: 'paciente' | 'medico' }
 export default function Teleconsulta({ sala, onSair }) {
   const alvo = useRef(null)
   const [estado, setEstado] = useState('conectando') // conectando | chamada | saiu | erro
   const [erro, setErro] = useState('')
+  const [detalhe, setDetalhe] = useState('')
   const [tentativa, setTentativa] = useState(0)
   const [encerrando, setEncerrando] = useState(false)
 
@@ -37,6 +42,7 @@ export default function Teleconsulta({ sala, onSair }) {
     let cancelado = false
     setEstado('conectando')
     setErro('')
+    setDetalhe('')
 
     ;(async () => {
       const { data, error } = await supabase.functions.invoke('daily-sala', { body: { agendamento_id: sala.id } })
@@ -54,12 +60,15 @@ export default function Teleconsulta({ sala, onSair }) {
           showFullscreenButton: true,
           iframeStyle: { width: '100%', height: '100%', border: '0' },
         })
-        frame.on('left-meeting', () => setEstado('saiu'))
-        frame.on('error', () => { setErro(PADRAO); setEstado('erro') })
+        // Se deu erro, "left-meeting" vem logo depois: não pode esconder a mensagem de erro
+        frame.on('left-meeting', () => setEstado((atual) => (atual === 'erro' ? atual : 'saiu')))
+        frame.on('error', (e) => { console.error('Daily error', e); setErro(PADRAO); setDetalhe(detalheDoErro(e)); setEstado('erro') })
+        frame.on('camera-error', (e) => console.warn('Daily camera-error', e))
         setEstado('chamada')
         await frame.join({ url: data.url, token: data.token })
-      } catch {
-        if (!cancelado) { setErro(PADRAO); setEstado('erro') }
+      } catch (e) {
+        console.error('Daily join falhou', e)
+        if (!cancelado) { setErro(PADRAO); setDetalhe(detalheDoErro(e)); setEstado('erro') }
       }
     })()
 
@@ -98,6 +107,7 @@ export default function Teleconsulta({ sala, onSair }) {
         {estado === 'erro' && (
           <div className="sala-painel">
             <p role="alert">{erro}</p>
+            {detalhe && <small className="sala-detalhe">Detalhe técnico: {detalhe}</small>}
             <button className="btn" onClick={() => setTentativa((t) => t + 1)}><RotateCcw size={16} /> Tentar de novo</button>
             <button className="btn sec" onClick={onSair}>Voltar ao app</button>
           </div>

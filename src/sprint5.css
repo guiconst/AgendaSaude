@@ -21,3 +21,4 @@ p.dica-sala { margin: 12px 0; }
 .sala-painel .btn { width: 100%; }
 .sala-painel .btn.sec { background: transparent; border: 1px solid rgba(255, 255, 255, .4); }
 .sala-painel [role="alert"] { margin: 0; color: #ffd2c9; }
+.sala-detalhe { color: #b7cdd0; word-break: break-word; }
