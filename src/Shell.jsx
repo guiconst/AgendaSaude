@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Home, CalendarDays, Clock, User } from 'lucide-react'
 import { supabase } from './supabase'
 import Inicio from './Inicio'
@@ -33,6 +33,14 @@ export default function Shell({ user }) {
     })
   }, [user.id])
 
+  // Ao trocar de aba, leva o foco ao conteúdo (leitores de tela anunciam a nova tela)
+  const mainRef = useRef(null)
+  const abaAntes = useRef(null)
+  useEffect(() => {
+    if (abaAntes.current && aba && abaAntes.current !== aba) mainRef.current?.focus({ preventScroll: true })
+    abaAntes.current = aba
+  }, [aba])
+
   if (!perfil) return <Carregando />
   if (sala) return <Teleconsulta sala={sala} onSair={() => setSala(null)} />
 
@@ -51,14 +59,14 @@ export default function Shell({ user }) {
 
   return (
     <>
-      <main className="tela com-nav">
+      <main className="tela com-nav" ref={mainRef} tabIndex={-1}>
         {aba === 'inicio' && <Inicio nome={nome} irPara={setAba} onEntrar={entrarPaciente} />}
         {aba === 'agenda' && (medico ? <AgendaMedico onEntrar={entrarMedico} /> : <Agenda onEntrar={entrarPaciente} />)}
         {aba === 'historico' && <Historico />}
         {aba === 'perfil' && <Perfil user={user} nome={nome} papel={perfil.papel} onSalvou={(n) => setPerfil((p) => ({ ...p, nome: n }))} />}
       </main>
 
-      <nav className="nav">
+      <nav className="nav" aria-label="Navegação principal">
         {abas.map(({ id, nome: rotulo, Icone }) => (
           <button key={id} className={aba === id ? 'ativa' : ''} aria-current={aba === id ? 'page' : undefined} onClick={() => setAba(id)}>
             <Icone size={22} />{rotulo}

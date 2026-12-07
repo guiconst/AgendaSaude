@@ -5,6 +5,7 @@ import './sprint2.css'
 import './brand.css'
 import './sprint5.css'
 import './perfil.css'
+import './a11y.css'
 
 createRoot(document.getElementById('root')).render(<App />)
 
