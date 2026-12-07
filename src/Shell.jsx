@@ -55,7 +55,7 @@ export default function Shell({ user }) {
         {aba === 'inicio' && <Inicio nome={nome} irPara={setAba} onEntrar={entrarPaciente} />}
         {aba === 'agenda' && (medico ? <AgendaMedico onEntrar={entrarMedico} /> : <Agenda onEntrar={entrarPaciente} />)}
         {aba === 'historico' && <Historico />}
-        {aba === 'perfil' && <Perfil user={user} nome={nome} />}
+        {aba === 'perfil' && <Perfil user={user} nome={nome} papel={perfil.papel} onSalvou={(n) => setPerfil((p) => ({ ...p, nome: n }))} />}
       </main>
 
       <nav className="nav">

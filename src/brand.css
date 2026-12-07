@@ -32,3 +32,7 @@
 
 /* Botão de destaque no hero: verde-limão da logo com texto escuro (contraste alto) */
 .hero .btn.verde { background: #8fd23c; color: var(--navy); }
+
+/* PWA: respeita a área segura do iPhone/Android (barra de gestos) */
+.nav { padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+.tela.com-nav { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }

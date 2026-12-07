@@ -1,0 +1,16 @@
+/* Sprint 6 — tela de Perfil */
+.painel { background: #fff; border: 1px solid #e6ebf3; border-radius: 16px; padding: 16px; display: grid; gap: 10px; justify-items: start; }
+.painel .mini { margin-top: 0; display: inline-flex; align-items: center; gap: 6px; }
+.painel .form-perfil, .painel .confirmacao { width: 100%; margin-top: 6px; }
+.painel .btn { margin-top: 6px; }
+.dados { margin: 0; width: 100%; display: grid; gap: 10px; }
+.dados div { display: flex; justify-content: space-between; gap: 12px; }
+.dados dt { color: var(--cinza); }
+.dados dd { margin: 0; font-weight: 500; text-align: right; }
+.linha { display: flex; gap: 8px; align-items: flex-start; margin: 0; color: var(--verde); font-weight: 500; }
+.linha svg { flex: 0 0 auto; margin-top: 2px; }
+.painel.perigo { border-color: #f3c4ba; }
+.mini.perigo-btn { color: var(--erro); border-color: #f3c4ba; }
+.confirmacao p { margin: 0 0 10px; line-height: 1.5; }
+.versao-app { text-align: center; margin: 16px 0 0; }
+.mini:disabled { opacity: .5; cursor: not-allowed; }

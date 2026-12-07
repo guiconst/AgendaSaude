@@ -26,7 +26,7 @@ export default function App() {
     // Médicos são profissionais cadastrados pela equipe: não passam pelo termo de paciente
     Promise.all([
       supabase.from('profiles').select('papel').eq('id', session.user.id).single(),
-      supabase.from('consentimentos').select('id').eq('versao', VERSAO_TERMO).limit(1),
+      supabase.from('consentimentos').select('id').eq('versao', VERSAO_TERMO).is('revogado_em', null).limit(1),
     ]).then(([perfil, consentimento]) => setAceito(perfil.data?.papel === 'medico' || !!consentimento.data?.length))
   }, [session])
 
