@@ -1,8 +1,8 @@
 # AgendaSaúde
 
-App público de saúde para **agendar consultas**, **acompanhar o histórico médico** e **apoiar a prevenção**, com foco em **acessibilidade** e **proteção de dados (LGPD)**.
+App web progressivo (PWA) para **agendar consultas**, **fazer teleconsultas por vídeo**, **acompanhar o histórico de saúde** e **exercer os direitos do titular (LGPD)**, com foco em **acessibilidade** e **proteção de dados**.
 
-> Trabalho de Conclusão de Curso (TCC) — Desenvolvimento de Sistemas, SENAI.
+> Trabalho de Conclusão de Curso (TCC) — Técnico em Desenvolvimento de Sistemas, SENAI-SP (Sorocaba).
 > Squad **Bando de Loucos**.
 
 🔗 **Demo:** https://agenda-saude-eta.vercel.app
@@ -21,69 +21,112 @@ App público de saúde para **agendar consultas**, **acompanhar o histórico mé
 - [Banco de dados](#banco-de-dados)
 - [Deploy na Vercel](#deploy-na-vercel)
 - [Segurança e LGPD](#segurança-e-lgpd)
+- [Acessibilidade](#acessibilidade)
 - [Problemas comuns](#problemas-comuns)
 - [Roadmap](#roadmap)
+- [Equipe](#equipe)
 
 ---
 
 ## Telas
 
-> As imagens abaixo mostram o **layout de interface** do AgendaSaúde (com dados de exemplo). Veja em [Funcionalidades](#funcionalidades) o que já está implementado e o que está planejado.
+> As quatro primeiras imagens mostram o **layout de interface** (protótipo, com dados de exemplo). As demais mostram o app em funcionamento.
 
 ### Início
-Saudação personalizada, busca, banner de chamada para agendar, acesso rápido (marcar consulta e meus exames), próximo atendimento e dica de prevenção.
+Saudação personalizada, banner para agendar, acesso rápido (marcar consulta e meus exames) e próximo atendimento.
 
 ![Tela Início](docs/screenshots/inicio.png)
 
 ### Agenda
-Escolha do tipo de atendimento (consulta médica ou exames), do dia, do horário disponível e da unidade de saúde mais próxima.
+Escolha do tipo de atendimento (consulta médica ou exames), da especialidade, do dia e do horário. Consultas mostram o médico; exames mostram a unidade.
 
 ![Tela Agenda](docs/screenshots/agenda.png)
 
 ### Histórico de saúde
-Linha do tempo de atendimentos e resultados de exames, agrupada por mês, com aviso de que os dados são visíveis apenas para o próprio usuário.
+Linha do tempo de atendimentos e registros manuais (vacinas, exames), agrupada por mês, visível apenas para o próprio usuário.
 
 ![Tela Histórico](docs/screenshots/historico.png)
 
 ### Perfil
-Dados da conta, configurações (dados pessoais, privacidade, notificações, ajuda) e botão para sair.
+Dados pessoais, segurança (trocar senha), privacidade e LGPD, e exclusão de conta.
 
 ![Tela Perfil](docs/screenshots/perfil.png)
+
+### Login e termo de consentimento
+
+<!-- Adicione os prints e remova os comentários:
+![Login](docs/screenshots/login.png)
+![Termo de consentimento v1.1](docs/screenshots/termo.png)
+-->
+
+### Agendamento e cancelamento
+
+<!--
+![Horários disponíveis](docs/screenshots/agendamento-horarios.png)
+![Atendimento marcado](docs/screenshots/agendamento-confirmado.png)
+![Cancelar atendimento](docs/screenshots/agendamento-cancelar.png)
+-->
+
+### Teleconsulta e painel do médico
+
+<!--
+![Botão Entrar na consulta](docs/screenshots/teleconsulta-entrar.png)
+![Sala de vídeo](docs/screenshots/teleconsulta-sala.png)
+![Minha agenda (médico)](docs/screenshots/agenda-medico.png)
+-->
+
+### Direitos do titular (LGPD)
+
+<!--
+![Editar dados](docs/screenshots/perfil-editar.png)
+![Privacidade e LGPD](docs/screenshots/perfil-lgpd.png)
+![Excluir conta](docs/screenshots/perfil-excluir.png)
+-->
 
 ---
 
 ## Funcionalidades
 
-**Já implementadas (Sprint 1):**
+**Conta e acesso**
 
-- ✅ **Cadastro** com nome, CPF, data de nascimento, telefone, e-mail e senha
-  - Máscara de CPF (`000.000.000-00`) e **validação dos dígitos verificadores**
-  - Senha com no mínimo 8 caracteres
-- ✅ **Login** por e-mail e senha
-- ✅ **Aviso de CPF já cadastrado**, com atalho para recuperação de senha
-- ✅ **Recuperação de senha** (envio do link por e-mail)
-- ✅ **Termo de consentimento LGPD**: o uso do app só é liberado após o aceite, que é **registrado no banco** com a versão do termo e a data/hora
-- ✅ **Estrutura de navegação** com as quatro abas: Início, Agenda, Histórico e Perfil
-- ✅ Tela de Início com saudação pelo nome do usuário e atalhos
-- ✅ Tela de Perfil com nome, e-mail, avatar com iniciais e botão **Sair da conta**
-- ✅ Foco visível (`:focus-visible`), `role="alert"` nas mensagens de erro e campos com `autocomplete` adequados (acessibilidade)
+- ✅ Cadastro com nome, CPF, data de nascimento, telefone, e-mail e senha (máscara e validação dos dígitos verificadores do CPF; senha com no mínimo 8 caracteres)
+- ✅ Login, recuperação de senha por e-mail e tela de nova senha
+- ✅ Mensagem genérica no cadastro quando já existe conta (o app não consulta mais se o CPF existe)
+- ✅ **Termo de consentimento LGPD v1.1**: o uso só é liberado após o aceite, registrado com versão e data/hora; quem recusa é desconectado
 
-**Sprints 2 e 3:**
+**Agendamento e histórico**
 
-- ✅ Agendamento (especialidade, dia, horário), com bloqueio de horário duplo, e cancelamento
-- ✅ Histórico de saúde: atendimentos passados e registros manuais (vacinas, exames etc.)
-- ✅ Tela de nova senha após a recuperação
+- ✅ Agendamento por especialidade, dia e horário, com bloqueio de horário duplicado e de conflito do próprio usuário
+- ✅ Cancelamento de atendimentos futuros
+- ✅ Histórico de atendimentos passados e registros manuais (vacinas, exames, consultas, outros), com filtros por tipo
 
-**Sprint 5 — Teleconsulta:**
+**Teleconsulta**
 
 - ✅ Consultas por videochamada dentro do app, com o médico do horário escolhido
-- ✅ Painel do médico ("Minha agenda") e botão "Entrar na consulta" liberado só na janela da consulta
-- ✅ Termo de consentimento **v1.1** (teleconsulta, sem gravação): quem aceitou a 1.0 precisa aceitar de novo
+- ✅ Entrada liberada de 10 min antes até 30 min depois do horário, validada no servidor
+- ✅ Painel do médico ("Minha agenda"): só as consultas dos horários dele e o **nome** do paciente, nunca o histórico
+- ✅ Ciclo da consulta: `confirmado` → `em_andamento` → `realizada` (ou `cancelado`)
 
-**Planejadas (próximas sprints):**
+**Perfil e direitos do titular (LGPD art. 18)**
 
-- ⏳ Lembretes e notificações, dicas de prevenção
-- ⏳ Direitos do titular (LGPD): editar perfil, revogar consentimento, excluir conta, exportar dados
+- ✅ Editar nome, telefone e data de nascimento (CPF não é editável)
+- ✅ Trocar senha
+- ✅ Baixar meus dados (arquivo JSON)
+- ✅ Revogar consentimento (o app exige novo aceite no próximo acesso)
+- ✅ Excluir minha conta (apaga perfil, consentimentos, agendamentos e registros em cascata; contas de médico não podem se autoexcluir)
+
+**PWA e acessibilidade**
+
+- ✅ Instalável (manifest + service worker mínimo, sem cache de dados de saúde)
+- ✅ Melhorias de acessibilidade (contraste, alvos de toque de 44 px, foco visível, `prefers-reduced-motion`) — veja [Acessibilidade](#acessibilidade)
+
+**Planejadas**
+
+- ⏳ Lembretes e notificações de consultas
+- ⏳ Orientações preventivas por regras simples
+- ⏳ Log de auditoria
+- ⏳ Controle de tamanho de fonte e modo alto contraste
+- ⏳ Integração com a RNDS, marcação completa de exames e notificações push
 
 ---
 
@@ -94,11 +137,15 @@ flowchart TD
     A[Abre o app] --> B{Tem sessão?}
     B -- Não --> C[Auth: entrar / criar conta / recuperar senha]
     C --> B
-    B -- Sim --> D{Aceitou o termo v1.0?}
+    B -- Sim --> R{Veio do link de recuperação?}
+    R -- Sim --> N[Criar nova senha] --> B
+    R -- Não --> D{Médico ou termo v1.1 aceito?}
     D -- Não --> E[Termo de consentimento]
-    E -- Aceita --> F[App: Início · Agenda · Histórico · Perfil]
-    E -- Recusa --> G[Faz logout e mostra aviso] --> C
+    E -- Aceita --> F[App]
+    E -- Recusa --> G[Logout e aviso] --> C
     D -- Sim --> F
+    F --> P[Paciente: Início · Agenda · Histórico · Perfil]
+    F --> M[Médico: Agenda · Perfil]
 ```
 
 ---
@@ -113,24 +160,24 @@ sequenceDiagram
     participant F as Edge Function sala-video
     participant L as LiveKit Cloud
     P->>F: entrar na consulta (JWT + id do agendamento)
-    F->>F: confere: é o paciente ou o médico desta consulta? está na janela?
+    F->>F: é o paciente ou o médico desta consulta? está na janela?
     F->>F: assina um token só para a sala desta consulta
     F-->>P: endereço do LiveKit + token
-    P->>L: entra na videochamada com o token (a sala nasce quando o 1º entra)
+    P->>L: entra na videochamada com o token
 ```
 
-- **Janela de entrada:** de 10 minutos antes até 30 minutos depois do horário. Essa regra é aplicada **no servidor**; o app só repete para mostrar o botão.
-- **Papéis:** `paciente` (padrão) e `medico`. O papel não pode ser alterado pelo app: só por SQL. Médicos são cadastrados pela equipe.
-- **Painel do médico:** o médico entra com o mesmo login e vê "Minha agenda", só com as consultas dos horários dele e o **nome** do paciente (nunca o histórico). Ao entrar na sala, a consulta vira "em andamento"; ao encerrar, "realizada".
-- **Privacidade:** só entra quem tem token, e o token vale só para a sala daquela consulta (até 90 min após o início). Sem gravação.
+- **Janela de entrada:** de 10 minutos antes até 30 minutos depois do horário (até 90 min se a consulta já estiver em andamento). A regra é aplicada **no servidor**; o app só a repete para mostrar o botão.
+- **Papéis:** `paciente` (padrão) e `medico`. O papel não pode ser alterado pelo app, só por SQL. Médicos são cadastrados pela equipe.
+- **Painel do médico:** ao entrar na sala, a consulta vira "em andamento"; o médico encerra e ela vira "realizada".
+- **Privacidade:** só entra quem tem token, válido só para a sala daquela consulta. Sem gravação.
 
 ### Configuração da videochamada
 
-1. Crie uma conta grátis em [cloud.livekit.io](https://cloud.livekit.io) (plano **Build**: sem cartão e com limite rígido, ou seja, nunca gera cobrança) e crie um projeto.
+1. Crie uma conta em [cloud.livekit.io](https://cloud.livekit.io) e um projeto.
 2. Em *Settings → API keys*, copie a **URL** (`wss://…livekit.cloud`), a **API Key** e o **API Secret**. No Supabase, em **Edge Functions → Secrets**, crie `LIVEKIT_URL`, `LIVEKIT_API_KEY` e `LIVEKIT_API_SECRET`. **Nunca** coloque esses valores no front nem no repositório.
 3. Rode [`supabase/sprint5_teleconsulta.sql`](supabase/sprint5_teleconsulta.sql) no SQL Editor.
 4. Publique a função: `supabase functions deploy sala-video` (com `verify_jwt` ligado).
-5. Cadastre os médicos (conta no Auth + `papel = 'medico'` em `profiles` + linha em `medicos`) e rode `select gerar_horarios(21);` para criar os horários deles.
+5. Cadastre os médicos (conta no Auth + `papel = 'medico'` em `profiles` + linha em `medicos`) e rode `select gerar_horarios(21);`.
 
 ---
 
@@ -138,11 +185,12 @@ sequenceDiagram
 
 | Camada | Tecnologia |
 | --- | --- |
-| Front-end | [React 18](https://react.dev) + [Vite 5](https://vitejs.dev) |
+| Front-end | [React 18](https://react.dev) + [Vite 5](https://vitejs.dev) (PWA) |
 | Ícones | [lucide-react](https://lucide.dev) |
-| Back-end e banco | [Supabase](https://supabase.com) (Auth + Postgres com Row Level Security) |
-| Videochamada | [LiveKit Cloud](https://livekit.io) (plano grátis, sem cartão; sala por consulta, token por pessoa, sem gravação) |
+| Back-end e banco | [Supabase](https://supabase.com) (Auth + PostgreSQL com Row Level Security e funções RPC) |
+| Videochamada | [LiveKit](https://livekit.io) (`livekit-client` + `@livekit/components-react`) |
 | Servidor da videochamada | Supabase Edge Function (`sala-video`, Deno) |
+| Agendamento de tarefas | `pg_cron` (geração diária de horários) |
 | Deploy | [Vercel](https://vercel.com) |
 
 ---
@@ -151,27 +199,23 @@ sequenceDiagram
 
 ```
 AgendaSaude/
-├── docs/
-│   └── screenshots/        # Imagens usadas neste README
-├── src/
-│   ├── main.jsx            # Ponto de entrada do React
-│   ├── App.jsx             # Controla sessão e consentimento, decide qual tela mostrar
-│   ├── Auth.jsx            # Login, cadastro e recuperação de senha
-│   ├── Termo.jsx           # Termo de consentimento LGPD
-│   ├── Shell.jsx           # Navegação por abas (Início, Agenda, Histórico, Perfil)
-│   ├── supabase.js         # Cliente do Supabase (lê as variáveis de ambiente)
-│   └── styles.css          # Estilos globais
+├── docs/screenshots/        # Imagens usadas neste README
+├── public/                  # Ícones PWA, manifest.webmanifest, sw.js
 ├── supabase/
-│   ├── schema.sql          # Sprint 1: perfis, consentimentos, RLS, trigger e função do banco
-│   ├── sprint2.sql         # Sprint 2: especialidades, unidades, horários, agendamentos, registros
-│   ├── sprint5_teleconsulta.sql  # Sprint 5: médicos, horários por médico, ciclo da teleconsulta
-│   └── functions/
-│       └── sala-video/     # Edge Function que autoriza a entrada e emite o token da sala
-├── index.html
-├── vite.config.js
-├── package.json
-├── .env.example            # Modelo das variáveis de ambiente
-└── .gitignore
+│   ├── schema.sql           # Sprint 1: perfis, consentimentos, RLS, trigger
+│   ├── sprint2.sql          # Sprint 2: especialidades, unidades, horários, agendamentos, registros
+│   ├── sprint5_teleconsulta.sql  # Sprint 5: médicos, papel, ciclo da teleconsulta
+│   ├── sprint6_perfil.sql   # Sprint 6: direitos do titular (editar, revogar, excluir)
+│   └── functions/           # Edge Function da sala de vídeo
+├── src/
+│   ├── main.jsx, App.jsx, Shell.jsx, supabase.js
+│   ├── Auth.jsx, NovaSenha.jsx, Termo.jsx
+│   ├── Inicio.jsx, Agenda.jsx, Historico.jsx, Perfil.jsx
+│   ├── AgendaMedico.jsx, Teleconsulta.jsx, SalaLiveKit.jsx
+│   ├── CartaoAtendimento.jsx, Logo.jsx
+│   ├── agendamentos.js, datas.js
+│   └── *.css                # styles, sprint2, brand, sprint5, perfil, a11y
+├── index.html, vite.config.js, package.json, .env.example
 ```
 
 ---
@@ -191,26 +235,22 @@ npm install
 ### 2. Configure o Supabase
 
 1. Crie um projeto no Supabase.
-2. Em **SQL Editor**, cole e execute o conteúdo de [`supabase/schema.sql`](supabase/schema.sql).
+2. No **SQL Editor**, execute **em ordem**: `schema.sql`, `sprint2.sql`, `sprint5_teleconsulta.sql` e `sprint6_perfil.sql` (pasta [`supabase/`](supabase/)).
 3. Em **Authentication → Providers → Email**, desative **Confirm email** (assim o usuário entra direto após o cadastro).
-4. Em **Authentication → URL Configuration**, ajuste o **Site URL**:
-   - local: `http://localhost:5173`
-   - produção: a URL da Vercel (usada nos links do e-mail de recuperação de senha)
+4. Em **Authentication → URL Configuration**, ajuste o **Site URL** (local: `http://localhost:5173`; produção: a URL da Vercel).
 
-### 3. Configure as variáveis de ambiente
+### 3. Variáveis de ambiente
 
 ```bash
 cp .env.example .env
 ```
-
-Preencha o `.env` com os valores de **Supabase → Project Settings → API**:
 
 ```env
 VITE_SUPABASE_URL=https://SEU-PROJETO.supabase.co
 VITE_SUPABASE_ANON_KEY=sua-chave-anon-public
 ```
 
-> ⚠️ **Nunca suba o `.env` para o GitHub** (ele já está no `.gitignore`) e **nunca use a chave `service_role` no front-end**. Use somente a chave `anon`.
+> ⚠️ **Nunca suba o `.env` para o GitHub** e **nunca use a chave `service_role` no front-end**.
 
 ### 4. Rode
 
@@ -220,61 +260,69 @@ npm run dev
 
 Acesse http://localhost:5173.
 
-### Scripts disponíveis
-
 | Comando | O que faz |
 | --- | --- |
-| `npm run dev` | Servidor de desenvolvimento com hot reload |
-| `npm run build` | Gera a versão de produção na pasta `dist/` |
-| `npm run preview` | Serve localmente a versão gerada pelo build |
+| `npm run dev` | Servidor de desenvolvimento |
+| `npm run build` | Gera a versão de produção em `dist/` |
+| `npm run preview` | Serve localmente o build |
 
 ---
 
 ## Banco de dados
 
-O arquivo [`supabase/schema.sql`](supabase/schema.sql) cria:
+Oito tabelas próprias no esquema `public` (além de `auth.users`), todas com **RLS habilitada**:
 
-| Item | Descrição |
+| Tabela | Descrição |
 | --- | --- |
-| `profiles` | Dados do usuário: nome, CPF (único), data de nascimento e telefone. Ligada a `auth.users`. |
-| `consentimentos` | Registro de cada aceite do termo LGPD: usuário, versão do termo e data/hora. |
-| Políticas RLS | Cada usuário só consegue **ler o próprio perfil** e **ler/registrar os próprios consentimentos**. |
-| Trigger `on_auth_user_created` | Cria automaticamente o perfil quando uma conta é criada, usando os dados enviados no cadastro. |
-| Função `cpf_existe(c)` | Retorna apenas `true`/`false` para avisar que o CPF já tem conta, sem expor dados. |
-| `medicos`, `profiles.papel` | (Sprint 5) Médicos, com especialidade e CRM. O papel do usuário só muda por SQL. |
-| `horarios.medico_id` | (Sprint 5) Cada horário de consulta pertence a um médico; exames seguem por unidade. |
-| `agendamentos.status` | `confirmado` → `em_andamento` → `realizada` (ou `cancelado`). |
-| Funções `meus_atendimentos`, `minha_agenda`, `encerrar_consulta` | (Sprint 5) Leituras e ações por papel, sem abrir as tabelas diretamente. |
+| `profiles` | Nome, CPF (único), nascimento, telefone e `papel` (`paciente` ou `medico`). |
+| `consentimentos` | Aceites do termo: usuário, versão, data/hora e `revogado_em`. |
+| `especialidades` | Especialidades de consulta e tipos de exame. |
+| `unidades` | Unidades de saúde (usadas nos exames). |
+| `medicos` | Médicos: especialidade, CRM e situação. |
+| `horarios` | Horários de consulta (com médico) ou exame (com unidade). |
+| `agendamentos` | Ligação paciente–horário e ciclo de vida da consulta. |
+| `registros_saude` | Vacinas, exames e outros registros manuais do usuário. |
 
-> As Sprints 2 e 5 estão em [`supabase/sprint2.sql`](supabase/sprint2.sql) e [`supabase/sprint5_teleconsulta.sql`](supabase/sprint5_teleconsulta.sql); rode-os depois do `schema.sql`.
+**Funções RPC** usadas pelo app: `horarios_livres`, `agendar`, `cancelar_agendamento`, `meus_atendimentos`, `minha_agenda`, `encerrar_consulta`, `atualizar_perfil`, `revogar_consentimento`, `excluir_minha_conta`. `gerar_horarios` é interna (cron, diário às 6h UTC).
+
+**Regras de integridade:** índice único parcial `agendamentos_horario_ativo_uq` (um agendamento ativo por horário), par `(medico_id, inicio)` único e `horarios_medico_ou_unidade` (todo horário tem médico ou unidade). O esquema segue a 3FN.
 
 ---
 
 ## Deploy na Vercel
 
-1. Importe o repositório na [Vercel](https://vercel.com/new). O preset **Vite** é detectado automaticamente (build `npm run build`, saída `dist`).
-2. Em **Settings → Environment Variables**, cadastre para Production, Preview e Development:
-   - `VITE_SUPABASE_URL`
-   - `VITE_SUPABASE_ANON_KEY`
+1. Importe o repositório na [Vercel](https://vercel.com/new). O preset **Vite** é detectado (build `npm run build`, saída `dist`).
+2. Em **Settings → Environment Variables**, cadastre `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`.
 3. Faça o deploy (ou **Redeploy**, se as variáveis foram criadas depois).
 
-> As variáveis `VITE_*` são embutidas **no momento do build**. Se você alterá-las, é preciso fazer um novo deploy.
+> As variáveis `VITE_*` são embutidas **no build**; ao alterá-las, faça um novo deploy.
 
 ---
 
 ## Segurança e LGPD
 
-- Dados de saúde são **dados sensíveis** pela LGPD. O app exige **consentimento explícito** antes do uso e registra o aceite no banco, com a versão do termo (`VERSAO_TERMO` em `src/Termo.jsx`).
-- Quem **não aceita** o termo é desconectado e não acessa o app.
-- O **Row Level Security** do Postgres garante que um usuário nunca leia dados de outro.
-- O CPF é salvo apenas com dígitos e é único por conta.
-- **Teleconsulta:** o termo v1.1 informa que a chamada não é gravada e que o serviço de vídeo (LiveKit) pode processar a transmissão fora do Brasil, apenas durante a consulta. O médico só enxerga o nome do paciente das consultas dos próprios horários.
-- A chave `anon` do Supabase é pública por natureza; a proteção dos dados vem das políticas RLS, não do sigilo dessa chave.
+- Dados de saúde são **sensíveis** pela LGPD. O app exige **consentimento explícito** (termo v1.1) e registra versão e data/hora.
+- **RLS** garante que um usuário nunca leia dados de outro. Não há policy de UPDATE/DELETE em `profiles`: toda alteração passa por RPC, então ninguém promove a si mesmo a médico.
+- Criação e cancelamento de agendamentos só ocorrem por funções (RPC).
+- O médico vê apenas o nome do paciente das consultas dos próprios horários.
+- A chave de serviço e as credenciais do LiveKit ficam só no servidor (Secrets da Edge Function).
+- O termo informa que a chamada **não é gravada** e que o serviço de vídeo pode processar a transmissão fora do Brasil, apenas durante a consulta.
+- A chave `anon` do Supabase é pública por natureza; a proteção vem das políticas RLS.
 
 **Pontos de atenção conhecidos:**
 
-- A função `cpf_existe` pode ser chamada sem login, o que permite descobrir se um CPF já tem conta. É um compromisso consciente para dar o aviso de "CPF já cadastrado"; em produção, considere limitar a taxa de chamadas.
-- O e-mail de recuperação de senha é enviado, mas a tela para **definir a nova senha** após clicar no link ainda não foi implementada.
+- A função `cpf_existe` ainda existe no banco e pode ser chamada sem login, permitindo descobrir se um CPF tem conta (caso de teste CT12). O app já não a usa; a correção prevista é revogar o acesso do `anon` ou limitar chamadas.
+- Não há log de auditoria.
+- O e-mail de redefinição de senha usa o modelo padrão do Supabase, em inglês.
+- Faltam testes automatizados e o teste de usabilidade com usuários.
+
+---
+
+## Acessibilidade
+
+Implementado: contraste de texto ≥ 4,5:1 e de bordas de campos ≥ 3:1, alvos de toque de 44 px, foco visível, `role="alert"` nas mensagens de erro, foco levado ao conteúdo ao trocar de aba, `autocomplete` nos campos e respeito a `prefers-reduced-motion`.
+
+Ainda falta: controle de tamanho de fonte, modo de alto contraste e rótulos acessíveis em todos os ícones. Por isso **não se afirma conformidade com WCAG 2.1 AA**.
 
 ---
 
@@ -282,26 +330,40 @@ O arquivo [`supabase/schema.sql`](supabase/schema.sql) cria:
 
 | Sintoma | Causa provável | Solução |
 | --- | --- | --- |
-| **Tela branca** no site publicado | Variáveis `VITE_SUPABASE_*` não cadastradas na Vercel (o app quebra com `supabaseUrl is required`) | Cadastre as variáveis e faça **Redeploy** |
-| Tela branca local | Falta o arquivo `.env` | `cp .env.example .env` e preencha |
-| `npm ci` falha com "lock file out of sync" | `package.json` e `package-lock.json` com versões diferentes (ex.: Vite) | Rode `npm install` e commit dos dois arquivos |
-| Cadastro funciona, mas pede confirmação de e-mail | **Confirm email** está ativado no Supabase | Desative em Authentication → Providers → Email |
-| Erro ao cadastrar / `cpf_existe` não existe | `schema.sql` não foi executado | Rode o arquivo no SQL Editor do Supabase |
-| Link de recuperação abre `localhost` | **Site URL** do Supabase incorreto | Ajuste em Authentication → URL Configuration |
+| **Tela branca** no site publicado | Variáveis `VITE_SUPABASE_*` não cadastradas na Vercel | Cadastre e faça **Redeploy** |
+| Tela branca local | Falta o `.env` | `cp .env.example .env` e preencha |
+| `npm ci` falha com "lock file out of sync" | `package.json` e `package-lock.json` divergentes | `npm install` e commit dos dois |
+| Cadastro pede confirmação de e-mail | **Confirm email** ativado | Desative em Authentication → Providers → Email |
+| Erro de função inexistente (RPC) | Algum `.sql` não foi executado | Rode todos, na ordem, no SQL Editor |
+| Link de recuperação abre `localhost` | **Site URL** incorreto | Ajuste em Authentication → URL Configuration |
+| "O serviço de vídeo ainda não está configurado" | Secrets do LiveKit ausentes | Cadastre em Edge Functions → Secrets |
 
 ---
 
 ## Roadmap
 
 - [x] **Sprint 1** — Cadastro, login, termo LGPD e estrutura de telas
-- [x] **Sprint 2** — Agendamento de consultas e exames
-- [x] **Sprint 3** — Histórico de saúde e tela de nova senha
-- [ ] **Sprint 4** — Notificações, lembretes e dicas de prevenção
+- [x] **Sprint 2** — Agendamento, cancelamento e histórico de saúde
+- [x] **Sprint 3** — Gerenciamento de agenda e tela de nova senha
 - [x] **Sprint 5** — Teleconsulta por vídeo e painel do médico
-- [ ] Edição de dados pessoais e configurações de privacidade (direitos do titular)
+- [x] **Sprint 6** — Perfil e direitos do titular (editar, exportar, revogar, excluir) e ajustes de acessibilidade
+- [ ] Log de auditoria
+- [ ] Proteger `cpf_existe` contra enumeração
+- [ ] Fonte ajustável e alto contraste
+- [ ] Lembretes de consulta e orientações preventivas
+- [ ] Integração com RNDS / HL7 FHIR
 
 ---
 
 ## Equipe
 
-Squad **Bando de Loucos** — TCC de Desenvolvimento de Sistemas, SENAI.
+Squad **Bando de Loucos** — TCC de Desenvolvimento de Sistemas, SENAI-SP.
+
+| Integrante | Papel |
+| --- | --- |
+| Miguel Soares Machado | Product Owner |
+| Felipe de Goes Souza | Scrum Master |
+| Guilherme Constantino de Lara | Desenvolvedor |
+| Gabriel Augusto Veneruci Siqueira | Desenvolvedor |
+
+Orientador: Prof. Esp. Leandro Gaudio Rosa.
